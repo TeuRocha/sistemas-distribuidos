@@ -1,0 +1,24 @@
+# Arquivos de dados e logs em tempo de execução
+**/messages.log
+**/users.json
+**/channels.json
+/data/
+
+# Python (pycache e ambientes virtuais)
+__pycache__/
+*.pyc
+.venv/
+venv/
+env/
+
+# Node.js (ignora a pasta de 1GB+)
+/bot/node_modules/
+node_modules/
+
+# C# (ignora os arquivos de build)
+/client/bin/
+/client/obj/
+
+# Arquivos de Sistema Operacional
+.DS_Store
+Thumbs.db

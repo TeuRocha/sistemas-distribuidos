@@ -1,0 +1,149 @@
+services:
+  broker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: cc7261:proj-python
+    container_name: broker
+    volumes:
+      - ./broker:/app
+    ports:
+      - 5555:5555
+      - 5556:5556
+    environment:
+      - PYTHONUNBUFFERED=1
+    networks:
+      - chat-net
+
+  proxy:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: cc7261:proj-python
+    container_name: proxy
+    volumes:
+      - ./proxy:/app
+    ports:
+      - 5557:5557
+      - 5558:5558
+    environment:
+      - PYTHONUNBUFFERED=1
+    networks:
+      - chat-net
+
+  referencia:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: cc7261:proj-python
+    container_name: referencia
+    volumes:
+      - ./referencia:/app
+    ports:
+      - 5559:5559
+    environment:
+      - PYTHONUNBUFFERED=1
+    networks:
+      - chat-net
+
+  server-1: 
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: cc7261:proj-python
+    hostname: server-1
+    container_name: server-1
+    volumes:
+      - ./server:/app
+      - ./data/server-1:/app/data 
+    depends_on:
+      - referencia
+    environment:
+      - PYTHONUNBUFFERED=1
+      - MY_HOSTNAME=server-1
+    networks:
+      - chat-net
+
+  server-2:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: cc7261:proj-python
+    hostname: server-2
+    container_name: server-2
+    volumes:
+      - ./server:/app
+      - ./data/server-2:/app/data
+    depends_on:
+      - server-1
+    environment:
+      - PYTHONUNBUFFERED=1
+      - MY_HOSTNAME=server-2
+    networks:
+      - chat-net
+
+  server-3:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: cc7261:proj-python
+    hostname: server-3
+    container_name: server-3
+    volumes:
+      - ./server:/app
+      - ./data/server-3:/app/data
+    depends_on:
+      - server-2
+    environment:
+      - PYTHONUNBUFFERED=1
+      - MY_HOSTNAME=server-3
+    networks:
+      - chat-net
+
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    image: cc7261:client-csharp
+    container_name: client-1
+    stdin_open: true
+    tty: true
+    depends_on:
+      - server-1
+      - server-2
+      - server-3
+    networks:
+      - chat-net
+
+  listener:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: cc7261:proj-python
+    container_name: listener-1
+    volumes:
+      - ./listener:/app
+    depends_on:
+      - proxy
+    environment:
+      - PYTHONUNBUFFERED=1
+    networks:
+      - chat-net
+
+  bot:
+    build:
+      context: ./bot
+      dockerfile: Dockerfile
+    image: cc7261:bot-node
+    depends_on:
+      - server-1
+      - server-2
+      - server-3
+    deploy:
+      replicas: 2
+    networks:
+      - chat-net
+
+networks:
+  chat-net:
+    driver: bridge
